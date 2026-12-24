@@ -41,3 +41,26 @@ test('DC and Nyquist amplitudes are not accidentally doubled', () => {
   close(bins.at(-1)!.frequency, 32)
   close(bins.at(-1)!.amplitude, .7)
 })
+
+import { aliasTone, signalValue, signedAlias } from '../src/labs/fourierMath.ts'
+test('adjustable sample rate folds frequencies across Nyquist without changing samples',()=>{
+  const tone={frequency:11,amplitude:1,phase:27}
+  const alias=aliasTone(tone,16)
+  assert.equal(alias.frequency,-5)
+  for(let n=0;n<64;n++)close(signalValue(tone,n/16),signalValue(alias,n/16),1e-12)
+  const quiet={...b,amplitude:0}
+  const folded=strongestPeaks(amplitudeSpectrum(sampleSignal(tone,quiet,1,16),'rectangular',16))
+  assert.equal(folded[0].frequency,5);close(folded[0].amplitude,1)
+  const unaliased=strongestPeaks(amplitudeSpectrum(sampleSignal(tone,quiet,1,32),'rectangular',32))
+  assert.equal(unaliased[0].frequency,11)
+})
+test('Nyquist aliases preserve endpoint frequencies and sample rate controls bin spacing',()=>{
+  assert.equal(signedAlias(8,16),8)
+  assert.equal(signedAlias(16,16),0)
+  assert.equal(signedAlias(21,16),5)
+  const samples=sampleSignal(a,b,.5,24)
+  assert.equal(samples.length,12)
+  const bins=amplitudeSpectrum(samples,'hann',24)
+  assert.equal(bins[1].frequency,2)
+  assert.equal(bins.at(-1)!.frequency,12)
+})

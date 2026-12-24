@@ -1,7 +1,21 @@
 import type { Complex } from '../math.ts'
+import { multiply } from '../math.ts'
+import { add, zero } from './complexOps.ts'
 
 export type Contour = { center: Complex; radiusX: number; radiusY: number; direction: 1 | -1 }
-export type Pole = { position: Complex; residue: number }
+export type Pole = { position: Complex; residue: number | Complex }
+export const residueValue = (r: Pole["residue"]): Complex => typeof r === "number" ? { x: r, y: 0 } : r
+
+// Coincident simple-pole terms combine; zero net residue is removable for this model.
+export function effectivePoles(poles: readonly Pole[]): Pole[] {
+  const grouped: Pole[] = []
+  for (const pole of poles) {
+    const existing = grouped.find(p => p.position.x === pole.position.x && p.position.y === pole.position.y)
+    if (existing) existing.residue = add(residueValue(existing.residue), residueValue(pole.residue))
+    else grouped.push({ position: { ...pole.position }, residue: { ...residueValue(pole.residue) } })
+  }
+  return grouped.filter(p => !zero(residueValue(p.residue)))
+}
 
 const turn = 2 * Math.PI
 export const contourSteps = 240
@@ -24,9 +38,10 @@ export function poleLocation(path: Contour, pole: Pole) {
   return radius < 1 ? 'in' : 'out'
 }
 
-export function contourIntegral(path: Contour, poles: readonly Pole[]) {
+export function contourIntegral(path: Contour, terms: readonly Pole[]) {
+  const poles = effectivePoles(terms)
   const locations = poles.map(pole => poleLocation(path, pole))
-  if (locations.includes('on')) return { locations, cumulative: null, exact: null }
+  if (locations.includes('on')) return { poles, locations, residueSum: null, cumulative: null, exact: null }
 
   const cumulative = Array.from({ length: contourSteps + 1 }, () => ({ x: 0, y: 0 }))
   for (const pole of poles) {
@@ -54,11 +69,11 @@ export function contourIntegral(path: Contour, poles: readonly Pole[]) {
       } else {
         phase += phaseChange(previous, current)
       }
-      cumulative[i].x += pole.residue * (Math.log(Math.hypot(current.x, current.y)) - initialLog)
-      cumulative[i].y += pole.residue * phase
+      const primitive = { x: Math.log(Math.hypot(current.x, current.y)) - initialLog, y: phase }
+      cumulative[i] = add(cumulative[i], multiply(residueValue(pole.residue), primitive))
       previous = current
     }
   }
-  const residueSum = poles.reduce((sum, pole, i) => locations[i] === 'in' ? sum + pole.residue : sum, 0)
-  return { locations, cumulative, exact: { x: 0, y: turn * path.direction * residueSum } }
+  const residueSum = poles.reduce((sum, pole, i) => locations[i] === 'in' ? add(sum, residueValue(pole.residue)) : sum, { x: 0, y: 0 })
+  return { poles, locations, residueSum, cumulative, exact: multiply({ x: 0, y: turn * path.direction }, residueSum) }
 }
