@@ -8,15 +8,15 @@ export function signalValue(tone: Tone, time: number) {
   return tone.amplitude * Math.sin(2 * Math.PI * tone.frequency * time + tone.phase * Math.PI / 180)
 }
 
-export function sampleSignal(a: Tone, b: Tone, duration: number) {
-  const count = Math.round(duration * sampleRate)
+export function sampleSignal(a: Tone, b: Tone, duration: number, rate = sampleRate) {
+  const count = Math.round(duration * rate)
   return Array.from({ length: count }, (_, n) => {
-    const time = n / sampleRate
+    const time = n / rate
     return signalValue(a, time) + signalValue(b, time)
   })
 }
 
-export function amplitudeSpectrum(samples: readonly number[], window: WindowKind): SpectrumBin[] {
+export function amplitudeSpectrum(samples: readonly number[], window: WindowKind, rate = sampleRate): SpectrumBin[] {
   const count = samples.length
   if (count === 0) return []
   const weights = samples.map((_, n) =>
@@ -35,7 +35,7 @@ export function amplitudeSpectrum(samples: readonly number[], window: WindowKind
     // Negative frequencies are folded into the positive half for a real signal.
     // DC and the Nyquist bin (for even N) have no distinct partner.
     const factor = k === 0 || k * 2 === count ? 1 : 2
-    return { frequency: k * sampleRate / count, amplitude: factor * Math.hypot(re, im) / normalization }
+    return { frequency: k * rate / count, amplitude: factor * Math.hypot(re, im) / normalization }
   })
 }
 
@@ -45,4 +45,14 @@ export function strongestPeaks(bins: readonly SpectrumBin[], count = 3) {
     const next = bins[i + 1]?.amplitude ?? 0
     return bin.amplitude > 1e-6 && bin.amplitude >= previous && bin.amplitude > next
   }).sort((a, b) => b.amplitude - a.amplitude).slice(0, count)
+}
+
+
+/** Signed frequency representative in (−fs/2, fs/2], with identical real samples. */
+export function signedAlias(frequency: number, rate: number) {
+  const wrapped = ((frequency % rate) + rate) % rate
+  return wrapped > rate / 2 ? wrapped - rate : wrapped
+}
+export function aliasTone(tone: Tone, rate: number): Tone {
+  return { ...tone, frequency: signedAlias(tone.frequency, rate) }
 }

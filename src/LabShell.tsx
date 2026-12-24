@@ -5,6 +5,7 @@ import DerivativeLab from './labs/DerivativeLab'
 import FourierLab from './labs/FourierLab'
 import MappingLab from './labs/MappingLab'
 import SeriesLab from './labs/SeriesLab'
+import LaplaceLab from './labs/LaplaceLab'
 import './labs/labs.css'
 
 const tabs = [
@@ -13,7 +14,8 @@ const tabs = [
   { id: 'derivative', label: '复导数探针' },
   { id: 'series', label: '级数收敛' },
   { id: 'contour', label: '奇点与留数' },
-  { id: 'fourier', label: '傅里叶调音台' },
+  { id: 'fourier', label: '傅里叶变换' },
+  { id: 'laplace', label: '拉普拉斯与极零点' },
 ] as const
 
 type LabId = (typeof tabs)[number]['id']
@@ -47,6 +49,7 @@ export default function LabShell() {
     {visited.includes('contour') && <div hidden={lab !== 'contour'} className="lab-view"><ContourLab /></div>}
     {visited.includes('derivative') && <div hidden={lab !== 'derivative'} className="lab-view"><DerivativeLab /></div>}
     {visited.includes('fourier') && <div hidden={lab !== 'fourier'} className="lab-view"><FourierLab /></div>}
+    {visited.includes('laplace') && <div hidden={lab !== 'laplace'} className="lab-view"><LaplaceLab /></div>}
     {visited.includes('multiply') && <div hidden={lab !== 'multiply'} className="lab-view"><App /></div>}
   </>
 }

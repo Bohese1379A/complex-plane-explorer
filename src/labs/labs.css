@@ -176,3 +176,12 @@
 }
 
 .lab-view[hidden] { display:none !important; }
+.signal-mode-bar { padding:1.1rem 0 0; }
+.signal-mode-bar + .lab-view .experiment-page { padding-top:.8rem; }
+.signal-alias { fill:none;stroke:#7650a1;stroke-width:1.8;stroke-dasharray:7 3; }
+.signal-key-alias { color:#7650a1; }
+.convolution-overlap { fill:#9dcfb8;opacity:.55; }
+.laplace-roc { fill:#bee7d0;opacity:.36;pointer-events:none; }
+.laplace-zero { fill:white;stroke:#146f5c;stroke-width:2.1; }
+.laplace-readout,.no-frequency { margin:0; min-width:0; overflow-wrap:anywhere; }
+.laplace-readout .lab-equation { margin:.4rem 0; }

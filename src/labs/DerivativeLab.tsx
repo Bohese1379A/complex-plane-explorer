@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Complex } from '../math'
 import { Plot, Range, pathData } from './Plot'
-import { differenceQuotient, exponential, polar } from './derivativeMath'
+import { differenceQuotient, derivativeLimit, directionalLimit, isAnalytic, polar } from './derivativeMath'
 import type { ProbeFunction } from './derivativeMath'
 
 const toRadians = Math.PI / 180
@@ -22,7 +22,11 @@ export default function DerivativeLab() {
   const q = quotient(h)
   const realProbe = quotient({ x: length, y: 0 })
   const imagProbe = quotient({ x: 0, y: length })
-  const limit = kind === 'exp' ? exponential(base) : null
+  const limit = derivativeLimit(kind, base)
+  const directionLimit = directionalLimit(kind, base, angle * toRadians)
+  const realLimit = directionalLimit(kind, base, 0)
+  const imagLimit = directionalLimit(kind, base, Math.PI/2)
+  const analytic = isAnalytic(kind)
   const error = limit ? Math.hypot(q.x - limit.x, q.y - limit.y) : null
   const locus = Array.from({ length: 129 }, (_, i) => quotient(polar(length, i / 128 * 2 * Math.PI)))
   const extent = Math.max(1.5, Math.ceil(Math.max(...locus.map(z => Math.hypot(z.x, z.y)), limit ? Math.hypot(limit.x, limit.y) : 0) * 1.18 * 2) / 2)
@@ -58,7 +62,7 @@ export default function DerivativeLab() {
             </>
           }}
         </Plot>
-        <Plot title="差商平面：Δf / h" caption="细圈表示同一 |h| 下的所有方向" extent={extent}>
+        <Plot title="差商平面：Δf / h" caption="细线表示同一 |h| 下的所有方向" extent={extent}>
           {point => {
             const qr = point(realProbe), qi = point(imagProbe), current = point(q)
             const target = limit && point(limit)
@@ -84,12 +88,15 @@ export default function DerivativeLab() {
         <h2>改变探针</h2>
         <div className="lab-pills" aria-label="探测函数">
           <button aria-pressed={kind === 'exp'} onClick={() => setKind('exp')}>指数函数 eᶻ</button>
+          <button aria-pressed={kind === 'square'} onClick={() => setKind('square')}>平方函数 z²</button>
           <button aria-pressed={kind === 'conjugate'} onClick={() => setKind('conjugate')}>共轭函数 z̄</button>
+          <button aria-pressed={kind === 'normSquared'} onClick={() => setKind('normSquared')}>模平方 |z|²</button>
         </div>
         <div className="lab-paired">
           <Range label="z₀ 实部" value={base.x} min={-1} max={1} step={.05} onChange={x => setBase({ ...base, x })} />
           <Range label="z₀ 虚部" value={base.y} min={-1} max={1} step={.05} onChange={y => setBase({ ...base, y })} />
         </div>
+        <button type="button" onClick={()=>setBase({x:0,y:0})}>将 z₀ 置于原点</button>
         <Range label="探针方向" value={angle} min={0} max={359} step={1} unit="°" onChange={setAngle} />
         <div className="lab-pills">
           <button onClick={() => setAngle(0)}>沿实轴</button>
@@ -108,13 +115,14 @@ export default function DerivativeLab() {
         <div className={`lab-result ${limit ? '' : 'lab-warning'}`} aria-live="polite">
           <span>复导数</span>
           <strong>{limit ? `f′(z₀) = ${signed(limit)}` : '极限依赖方向，复导数不存在'}</strong>
-          <small>{error === null ? '无论 |h| 缩小多少，实轴差商为 1，虚轴差商为 −1。' : `当前差商到极限的距离为 ${format(error)}`}</small>
+          <small>{error === null ? `方向极限：实轴 ${signed(realLimit)}、虚轴 ${signed(imagLimit)}；当前方向 ${signed(directionLimit)}` : `当前差商到极限的距离为 ${format(error)}`}</small>
+          <small>{analytic ? '在整个复平面解析。' : kind === 'normSquared' && limit ? '仅在原点复可导，但任意邻域都含不可导点，因此不解析。' : '没有复导数，不解析。'}</small>
         </div>
       </aside>
     </div>
     <section className="lab-concept">
       <h2>把位移连续缩小</h2>
-      <p>先选指数函数，连续按「缩小 10 倍」，看右图的轨迹收拢到 f′(z₀)。再选共轭函数重复。共轭的差商为 h̄/h，取决于方向，所以右图始终是单位圆。</p>
+      <p>先选指数函数，连续按「缩小 10 倍」，看右图的轨迹收拢到 f′(z₀)。再选平方函数，比较差商 2z₀+h 与导数。共轭的差商为 h̄/h，取决于方向，所以右图始终是单位圆。最后选择模平方：在非零点两个方向极限不同；将 z₀ 置于原点，差商轨迹随 |h| 缩小而收缩到 0，但原点仍没有解析邻域。</p>
       <p className="lab-equation">f′(z₀) = lim<sub>h → 0</sub> [f(z₀ + h) − f(z₀)] / h</p>
     </section>
   </main>

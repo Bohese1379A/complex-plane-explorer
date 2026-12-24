@@ -30,3 +30,33 @@ test('zero increment has no difference quotient', () => {
   assert.equal(differenceQuotient('exp', z, { x: 0, y: 0 }), null)
   assert.equal(differenceQuotient('conjugate', z, { x: 0, y: 0 }), null)
 })
+
+import { derivativeLimit, directionalLimit, isAnalytic } from '../src/labs/derivativeMath.ts'
+test('square quotient is 2z+h; all directions converge to analytic derivative',()=>{
+  for(const h of [{x:.1,y:.2},{x:1e-12,y:-2e-12}]){
+    const q=differenceQuotient('square',z,h)!
+    close(q.x,2*z.x+h.x);close(q.y,2*z.y+h.y)
+  }
+  assert.deepEqual(derivativeLimit('square',z),{x:2*z.x,y:2*z.y})
+  assert.equal(isAnalytic('square'),true)
+})
+test('norm squared is differentiable exactly at zero without an analytic neighbourhood',()=>{
+  const origin={x:0,y:0}
+  assert.deepEqual(derivativeLimit('normSquared',origin),origin)
+  assert.equal(derivativeLimit('normSquared',z),null)
+  assert.equal(isAnalytic('normSquared'),false)
+  for(const theta of [0,Math.PI/2,1.2]){
+    const r=1e-8
+    const q=differenceQuotient('normSquared',origin,polar(r,theta))!
+    close(Math.hypot(q.x,q.y),r)
+  }
+})
+test('norm squared finite quotient and directional limits include imaginary sign',()=>{
+  const alongReal=differenceQuotient('normSquared',z,{x:.01,y:0})!
+  const alongImag=differenceQuotient('normSquared',z,{x:0,y:.01})!
+  close(alongReal.x,2*z.x+.01);close(alongReal.y,0)
+  close(alongImag.x,0);close(alongImag.y,-2*z.y-.01)
+  const vertical=directionalLimit('normSquared',z,Math.PI/2)
+  close(vertical.y,-2*z.y)
+  assert.notDeepEqual(directionalLimit('normSquared',z,0),vertical)
+})
