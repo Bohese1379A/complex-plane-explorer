@@ -1,8 +1,8 @@
-# 复数几何交互实验室 / Complex Plane Explorer
+# 复变函数交互实验室 / Complex Plane Explorer
 
-面向学习复数乘法的学生。拖动复平面上的点，观察乘法带来的旋转与伸缩，并在代数、三角和矩阵表示之间切换。
+面向工科本科生的复变函数交互实验室。用可拖动的数学对象、实时联动的图形和数值实验探索复数运算、解析映射、复导数、级数收敛、留数定理及频谱。
 
-An interactive lab for learning complex multiplication. Drag points to explore rotation and scaling on the complex plane, and switch between algebraic, trigonometric, and matrix representations.
+An interactive complex-analysis laboratory for visual exploration of complex arithmetic, mappings, derivatives, series convergence, residues and spectra.
 
 React + TypeScript + Vite，无后端、无数据库、无 API 密钥。所有资源本地提供。
 
@@ -36,11 +36,13 @@ npm run preview
 
 ## 实验导航
 
-启动后从页面顶部选择实验。
+启动后从页面顶部选择实验；同一次页面会话内，切换标签保留已访问实验的参数。
 
 - 复数乘法：拖动复数点，观察伸缩、旋转和网格变换。
-- 围道积分：拖动圆或椭圆包围极点，用播放按钮或进度滑块观察累计积分。
+- 复变映射：双平面联动，拖动探针、查看网格与局部正交探针的像，支持平方、倒数、指数、Möbius 变换、主解析对数和共轭。
 - 复导数探针：切换指数函数或共轭函数，改变位移 h 的方向和长度，比较各方向的差商。
+- 级数收敛：拖动展开中心与求值点，选择 Taylor 圆盘／Laurent 圆环，观察部分和轨迹与数值截断误差。
+- 奇点与留数：拖动或用控制器编辑圆／椭圆、简单极点及其复留数；预测积分后再揭示累计积分。
 - 傅里叶调音台：混合两条正弦波，调节振幅、频率、相位、观察时长和窗函数，比较波形与单边振幅谱。
 
 详见 [验证记录](VALIDATION.md)。
@@ -62,3 +64,9 @@ npm run preview
 动画参数 t∈[0,1]，缩放 `s(t)=1+(|z₂|−1)t`，旋转 `θ(t)=t Arg(z₂)`，将相同矩阵应用于向量与整个网格。终点使用原始乘数分量，避免三角函数带来的端点残差。乘数为零时采用纯收缩路径，终点为零矩阵，不为零指定辐角。
 
 输入和计算采用 JavaScript 双精度浮点数；公式面板显示近似值，不是符号运算系统。
+
+## 新实验的数学边界
+
+- 映射使用预设函数而不是任意符号解析；主解析对数排除负实轴和原点。映射曲线为有限采样并在极点、割线及远端截断。保角判定基于解析且导数非零，有限半径探针仅用于观察。
+- 级数实验针对内置简单有理函数的部分分式分解，按极点到展开中心的距离划分区域；选定区域边界或极点不计算截断级数。每个几何级数保留 N 项，部分和为浮点数值。
+- 留数实验支持至多三个简单极点项、复留数和单圈圆／椭圆。重合项合并、净留数为零时按可去点解析延拓；路径经过或数值上极接近真实极点时停止计算，不计算柯西主值。

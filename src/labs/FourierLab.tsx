@@ -118,7 +118,7 @@ export default function FourierLab() {
             return <g key={bin.frequency} className={isPeak ? 'signal-peak' : 'signal-stem'}>
               <line x1={end.x} x2={end.x} y1={point({ x: bin.frequency, y: 0 }).y} y2={end.y} />
               <circle cx={end.x} cy={end.y} r={isPeak ? 3.5 : 2} />
-              <title>{format(bin.frequency)} Hz · 振幅 {format(bin.amplitude)}</title>
+              <title>{format(bin.frequency)+" Hz · 振幅 "+format(bin.amplitude)}</title>
             </g>
           })}
         </SignalChart>

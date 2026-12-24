@@ -143,3 +143,36 @@
 .signal-peaks li strong { color: #146f5c; }
 .signal-peaks li span, .signal-peaks p { font-size: .9rem; color: #475f53; }
 .signal-peaks p { margin: 0; }
+
+/* New mathematical workspaces; same restrained blue/green visual language. */
+.map-grid, .map-local, .map-cut, .series-boundary, .series-distance { fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.map-grid { stroke-width:1.2; opacity:.48; }
+.map-local { stroke-width:2.3; }
+.map-horizontal { stroke:#365da4; }
+.map-vertical { stroke:#a86d2b; }
+.map-ring { stroke:#146f5c; }
+.map-cut { stroke:#aa4638; stroke-width:2.3; stroke-dasharray:6 4; }
+.map-drag-point { fill:#335cab; stroke:white; stroke-width:1.7; cursor:grab; }
+.series-probe { fill:#146f5c; stroke:white; stroke-width:1.7; cursor:grab; }
+.series-region { fill:#cde8d6; opacity:.55; pointer-events:none; }
+.series-boundary { stroke:#779e86; stroke-width:1.5; stroke-dasharray:5 4; }
+.series-distance { stroke:#58786b; stroke-width:1.5; }
+.series-partial { fill:#146f5c; opacity:.65; }
+.series-formulas { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:.7rem; margin:.7rem 0; }
+.series-formulas > div { background:#f6faf7; border:1px solid #dce9df; border-radius:.5rem; padding:.6rem .8rem; overflow-wrap:anywhere; }
+.series-formulas p { margin:.25rem 0; }
+.lab-controls .lab-range select { border:1px solid #c8dbd1; border-radius:.4rem; background:#f6faf7; padding:.4rem; max-width:100%; color:inherit; }
+.pole-interactive { pointer-events:auto; cursor:grab; }
+.pole-interactive text, .probe-label { pointer-events:none; }
+.pole-controls { min-width:0; }
+.pole-controls .lab-paired { margin-bottom:.45rem; }
+.lab-wide { grid-column:1/-1; margin:0; }
+.prediction-fields { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.8rem 0; }
+.prediction-fields input[type="number"] { width:5rem; max-width:100%; border:1px solid #c8dbd1; padding:.35rem; background:#fbfdf9; border-radius:.35rem; color:inherit; }
+.range-hidden { visibility:hidden; pointer-events:none; }
+@media(max-width:570px) {
+  .lab-playback > div:has(>.lab-range) { grid-row:2; grid-column:1/-1; }
+  .lab-playback .lab-readout { grid-column:2; }
+}
+
+.lab-view[hidden] { display:none !important; }
